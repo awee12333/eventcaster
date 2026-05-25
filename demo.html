@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventCaster - AI Live-Ops Event Planner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --navy: #0f172a;
+            --navy-light: #1e293b;
+            --navy-mid: #334155;
+            --rose: #f43f5e;
+            --rose-light: #fb7185;
+            --rose-dark: #e11d48;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --card-bg: #1e293b;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--navy);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            border-bottom: 1px solid var(--navy-mid);
+            padding: 20px 0;
+        }
+        .header-inner {
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .logo-icon {
+            width: 40px; height: 40px; background: var(--rose);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; font-size: 20px;
+        }
+        .logo h1 { font-size: 24px; font-weight: 700; }
+        .logo span { color: var(--rose); }
+        .badge {
+            background: var(--rose); color: white; padding: 4px 12px;
+            border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+        .hero h2 {
+            font-size: 42px; font-weight: 800;
+            background: linear-gradient(135deg, var(--text) 0%, var(--rose-light) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+        .hero p { color: var(--text-muted); font-size: 18px; max-width: 600px; margin: 0 auto; }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px; margin: 40px 0;
+        }
+        .kpi-card {
+            background: var(--card-bg); border-radius: 12px; padding: 24px;
+            border: 1px solid var(--navy-mid);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); border-color: var(--rose); }
+        .kpi-label { color: var(--text-muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+        .kpi-value.rose { color: var(--rose); }
+        .kpi-value.success { color: var(--success); }
+
+        /* Pipeline Section */
+        .section { margin: 48px 0; }
+        .section-title {
+            font-size: 22px; font-weight: 700; margin-bottom: 24px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: ''; width: 4px; height: 24px;
+            background: var(--rose); border-radius: 2px;
+        }
+
+        /* Agent Pipeline */
+        .pipeline {
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .pipeline-stage {
+            display: flex; align-items: center; gap: 16px;
+        }
+        .stage-num {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--rose); display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 14px;
+            flex-shrink: 0;
+        }
+        .stage-cards { display: flex; gap: 12px; flex: 1; flex-wrap: wrap; }
+        .agent-card {
+            background: var(--card-bg); border: 1px solid var(--navy-mid);
+            border-radius: 10px; padding: 16px 20px; flex: 1; min-width: 220px;
+            position: relative; overflow: hidden;
+        }
+        .agent-card::after {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px; background: var(--rose);
+        }
+        .agent-card.active::after { background: var(--success); }
+        .agent-card .agent-name { font-weight: 600; font-size: 14px; }
+        .agent-card .agent-model {
+            color: var(--text-muted); font-size: 12px; margin-top: 2px;
+        }
+        .agent-card .agent-status {
+            margin-top: 8px; font-size: 12px; color: var(--success);
+        }
+        .connector {
+            width: 2px; height: 20px; background: var(--navy-mid);
+            margin-left: 17px;
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 20px; margin-top: 24px;
+        }
+        .result-card {
+            background: var(--card-bg); border: 1px solid var(--navy-mid);
+            border-radius: 12px; padding: 24px;
+        }
+        .result-card h4 {
+            font-size: 16px; margin-bottom: 16px; color: var(--rose-light);
+        }
+        .result-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid var(--navy-mid);
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-item .label { color: var(--text-muted); font-size: 13px; }
+        .result-item .value { font-weight: 600; font-size: 14px; }
+
+        /* Reward Tiers */
+        .tier-bar {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 0;
+        }
+        .tier-badge {
+            padding: 3px 10px; border-radius: 6px; font-size: 11px;
+            font-weight: 700; text-transform: uppercase; min-width: 70px;
+            text-align: center;
+        }
+        .tier-bronze { background: #92400e; color: #fbbf24; }
+        .tier-silver { background: #374151; color: #e5e7eb; }
+        .tier-gold { background: #854d0e; color: #fde047; }
+        .tier-diamond { background: #1e3a5f; color: #7dd3fc; }
+        .tier-progress {
+            flex: 1; height: 8px; background: var(--navy-mid);
+            border-radius: 4px; overflow: hidden;
+        }
+        .tier-progress-fill {
+            height: 100%; border-radius: 4px;
+            background: linear-gradient(90deg, var(--rose) 0%, var(--rose-light) 100%);
+        }
+
+        /* Checklist */
+        .checklist { list-style: none; }
+        .checklist li {
+            padding: 8px 0; font-size: 14px;
+            border-bottom: 1px solid var(--navy-mid);
+        }
+        .checklist li:last-child { border-bottom: none; }
+
+        /* Token Usage */
+        .token-section {
+            background: linear-gradient(135deg, var(--navy-light) 0%, #1a2744 100%);
+            border: 1px solid var(--navy-mid); border-radius: 12px;
+            padding: 24px; margin-top: 24px;
+        }
+        .token-bar {
+            display: flex; gap: 4px; margin-top: 16px; height: 32px;
+            border-radius: 8px; overflow: hidden;
+        }
+        .token-segment {
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 600; color: white;
+        }
+        .token-legend {
+            display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap;
+        }
+        .token-legend-item {
+            display: flex; align-items: center; gap: 6px; font-size: 12px;
+            color: var(--text-muted);
+        }
+        .token-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 60px; padding: 30px 0;
+            border-top: 1px solid var(--navy-mid);
+            text-align: center; color: var(--text-muted); font-size: 13px;
+        }
+        footer a { color: var(--rose); text-decoration: none; }
+
+        /* Run Button */
+        .run-btn {
+            background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+            color: white; border: none; padding: 14px 32px;
+            border-radius: 10px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 24px;
+        }
+        .run-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(244, 63, 94, 0.3);
+        }
+        .run-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* Activity Feed */
+        .feed { max-height: 300px; overflow-y: auto; }
+        .feed-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 10px 0; border-bottom: 1px solid var(--navy-mid);
+        }
+        .feed-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            margin-top: 6px; flex-shrink: 0;
+        }
+        .feed-dot.green { background: var(--success); }
+        .feed-dot.rose { background: var(--rose); }
+        .feed-dot.amber { background: var(--warning); }
+        .feed-text { font-size: 13px; }
+        .feed-time { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+
+        @media (max-width: 768px) {
+            .hero h2 { font-size: 28px; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .results-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-inner">
+            <div class="logo">
+                <div class="logo-icon">🎮</div>
+                <h1>Event<span>Caster</span></h1>
+            </div>
+            <div class="badge">MiMo Powered</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2>AI Live-Ops Event Planner</h2>
+            <p>Multi-agent pipeline for designing balanced seasonal GameFi events with economy-safe rewards</p>
+            <button class="run-btn" onclick="runPipeline()" id="runBtn">▶ Run Event Pipeline</button>
+        </section>
+
+        <section class="kpi-grid" id="kpis">
+            <div class="kpi-card">
+                <div class="kpi-label">Daily Active Users</div>
+                <div class="kpi-value">45,000</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Current Season</div>
+                <div class="kpi-value rose">Frost Siege</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Token Supply</div>
+                <div class="kpi-value">12.5M REALM</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Inflation Rate</div>
+                <div class="kpi-value success">1.84%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Agents</div>
+                <div class="kpi-value rose">5</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Agent Pipeline</div>
+            <div class="pipeline" id="pipeline">
+                <div class="pipeline-stage">
+                    <div class="stage-num">1</div>
+                    <div class="stage-cards">
+                        <div class="agent-card" id="agent-calendar">
+                            <div class="agent-name">📅 Calendar Scanner</div>
+                            <div class="agent-model">deterministic</div>
+                            <div class="agent-status" id="status-calendar">⏳ Waiting</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="connector"></div>
+                <div class="pipeline-stage">
+                    <div class="stage-num">2</div>
+                    <div class="stage-cards">
+                        <div class="agent-card" id="agent-designer">
+                            <div class="agent-name">🎯 Event Designer</div>
+                            <div class="agent-model">mimo-v2.5</div>
+                            <div class="agent-status" id="status-designer">⏳ Waiting</div>
+                        </div>
+                        <div class="agent-card" id="agent-reward">
+                            <div class="agent-name">🏆 Reward Planner</div>
+                            <div class="agent-model">mimo-v2.5</div>
+                            <div class="agent-status" id="status-reward">⏳ Waiting</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="connector"></div>
+                <div class="pipeline-stage">
+                    <div class="stage-num">3</div>
+                    <div class="stage-cards">
+                        <div class="agent-card" id="agent-economy">
+                            <div class="agent-name">⚖️ Economy Balancer</div>
+                            <div class="agent-model">mimo-v2.5pro</div>
+                            <div class="agent-status" id="status-economy">⏳ Waiting</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="connector"></div>
+                <div class="pipeline-stage">
+                    <div class="stage-num">4</div>
+                    <div class="stage-cards">
+                        <div class="agent-card" id="agent-reporter">
+                            <div class="agent-name">📋 Event Reporter</div>
+                            <div class="agent-model">mimo-v2.5</div>
+                            <div class="agent-status" id="status-reporter">⏳ Waiting</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="results-section" style="display:none;">
+            <div class="section-title">Pipeline Results</div>
+            <div class="results-grid">
+                <div class="result-card">
+                    <h4>📅 Calendar Analysis</h4>
+                    <div id="calendar-results"></div>
+                </div>
+                <div class="result-card">
+                    <h4>🎯 Event Design</h4>
+                    <div id="design-results"></div>
+                </div>
+                <div class="result-card">
+                    <h4>🏆 Reward Tiers</h4>
+                    <div id="reward-results"></div>
+                </div>
+                <div class="result-card">
+                    <h4>⚖️ Economy Impact</h4>
+                    <div id="economy-results"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="report-section" style="display:none;">
+            <div class="section-title">Event Report</div>
+            <div class="results-grid">
+                <div class="result-card">
+                    <h4>📊 Key Metrics</h4>
+                    <div id="metrics-results"></div>
+                </div>
+                <div class="result-card">
+                    <h4>✅ Launch Checklist</h4>
+                    <ul class="checklist" id="checklist-results"></ul>
+                </div>
+            </div>
+            <div class="token-section">
+                <div class="section-title" style="margin-bottom:0;">🔢 Token Usage</div>
+                <div class="token-bar">
+                    <div class="token-segment" style="flex:1;background:#6366f1;">Scanner</div>
+                    <div class="token-segment" style="flex:3;background:#8b5cf6;">Designer</div>
+                    <div class="token-segment" style="flex:3;background:#a855f7;">Rewards</div>
+                    <div class="token-segment" style="flex:4;background:#f43f5e;">Economy</div>
+                    <div class="token-segment" style="flex:2;background:#fb7185;">Reporter</div>
+                </div>
+                <div class="token-legend">
+                    <div class="token-legend-item"><div class="token-dot" style="background:#6366f1;"></div>Calendar Scanner: 0 tokens</div>
+                    <div class="token-legend-item"><div class="token-dot" style="background:#8b5cf6;"></div>Event Designer: 1,240 tokens</div>
+                    <div class="token-legend-item"><div class="token-dot" style="background:#a855f7;"></div>Reward Planner: 1,180 tokens</div>
+                    <div class="token-legend-item"><div class="token-dot" style="background:#f43f5e;"></div>Economy Balancer: 1,560 tokens</div>
+                    <div class="token-legend-item"><div class="token-dot" style="background:#fb7185;"></div>Event Reporter: 840 tokens</div>
+                </div>
+                <p style="margin-top:12px;color:var(--text-muted);font-size:13px;" id="token-total">Total: 4,820 tokens | Estimated daily: ~9M tokens</p>
+            </div>
+        </section>
+
+        <section class="section" id="feed-section" style="display:none;">
+            <div class="section-title">Activity Feed</div>
+            <div class="feed" id="activity-feed"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>EventCaster v1.0.0 — Built with <a href="#">MiMo API</a> (mimo-v2.5 & mimo-v2.5pro)</p>
+            <p style="margin-top:4px;">Multi-agent GameFi live-ops pipeline • 5 agents • 4 stages • Parallel execution</p>
+        </div>
+    </footer>
+
+    <script>
+        const feedItems = [];
+
+        function addFeedItem(text, type = 'green') {
+            const time = new Date().toLocaleTimeString();
+            feedItems.unshift({ text, type, time });
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const feed = document.getElementById('activity-feed');
+            feed.innerHTML = feedItems.map(item => `
+                <div class="feed-item">
+                    <div class="feed-dot ${item.type}"></div>
+                    <div>
+                        <div class="feed-text">${item.text}</div>
+                        <div class="feed-time">${item.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setAgentStatus(id, status, active = false) {
+            document.getElementById(`status-${id}`).textContent = status;
+            const card = document.getElementById(`agent-${id}`);
+            if (active) card.classList.add('active');
+        }
+
+        async function runPipeline() {
+            const btn = document.getElementById('runBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Running Pipeline...';
+
+            document.getElementById('feed-section').style.display = 'block';
+            addFeedItem('Pipeline started — loading sample data', 'rose');
+
+            // Simulate staged execution
+            await delay(400);
+            setAgentStatus('calendar', '✅ Complete', true);
+            addFeedItem('Calendar Scanner completed — 4 windows, 3 conflicts', 'green');
+
+            await delay(600);
+            setAgentStatus('designer', '✅ Complete', true);
+            setAgentStatus('reward', '✅ Complete', true);
+            addFeedItem('Event Designer + Reward Planner completed (parallel)', 'green');
+
+            await delay(500);
+            setAgentStatus('economy', '✅ Complete', true);
+            addFeedItem('Economy Balancer completed — risk: low, confidence: 87%', 'green');
+
+            await delay(400);
+            setAgentStatus('reporter', '✅ Complete', true);
+            addFeedItem('Event Reporter completed — report generated', 'green');
+
+            // Show results
+            document.getElementById('results-section').style.display = 'block';
+            document.getElementById('report-section').style.display = 'block';
+
+            // Populate results
+            document.getElementById('calendar-results').innerHTML = `
+                <div class="result-item"><span class="label">Duration</span><span class="value">28 days</span></div>
+                <div class="result-item"><span class="label">Optimal Windows</span><span class="value">4</span></div>
+                <div class="result-item"><span class="label">Conflicts Found</span><span class="value">3</span></div>
+                <div class="result-item"><span class="label">Holiday Boost</span><span class="value">June 14</span></div>
+            `;
+
+            document.getElementById('design-results').innerHTML = `
+                <div class="result-item"><span class="label">Event Name</span><span class="value">Frost Siege: Frozen Conquest</span></div>
+                <div class="result-item"><span class="label">Type</span><span class="value">Hybrid PvE/PvP</span></div>
+                <div class="result-item"><span class="label">Participation</span><span class="value" style="color:var(--success)">68%</span></div>
+                <div class="result-item"><span class="label">Mechanics</span><span class="value">5</span></div>
+                <div class="result-item"><span class="label">Progression</span><span class="value">4-week arc</span></div>
+            `;
+
+            document.getElementById('reward-results').innerHTML = `
+                <div class="tier-bar"><span class="tier-badge tier-bronze">Bronze</span><div class="tier-progress"><div class="tier-progress-fill" style="width:25%"></div></div><span style="font-size:12px;color:var(--text-muted)">250 REALM</span></div>
+                <div class="tier-bar"><span class="tier-badge tier-silver">Silver</span><div class="tier-progress"><div class="tier-progress-fill" style="width:50%"></div></div><span style="font-size:12px;color:var(--text-muted)">550 REALM</span></div>
+                <div class="tier-bar"><span class="tier-badge tier-gold">Gold</span><div class="tier-progress"><div class="tier-progress-fill" style="width:75%"></div></div><span style="font-size:12px;color:var(--text-muted)">575 REALM</span></div>
+                <div class="tier-bar"><span class="tier-badge tier-diamond">Diamond</span><div class="tier-progress"><div class="tier-progress-fill" style="width:95%"></div></div><span style="font-size:12px;color:var(--text-muted)">1,300 REALM</span></div>
+                <div class="result-item" style="margin-top:12px"><span class="label">Total Budget</span><span class="value">119,000 REALM</span></div>
+                <div class="result-item"><span class="label">Sink Mechanisms</span><span class="value">4</span></div>
+            `;
+
+            document.getElementById('economy-results').innerHTML = `
+                <div class="result-item"><span class="label">Inflation Impact</span><span class="value" style="color:var(--success)">0.38%</span></div>
+                <div class="result-item"><span class="label">Net Token Flow</span><span class="value">+47,600</span></div>
+                <div class="result-item"><span class="label">Risk Level</span><span class="value" style="color:var(--success)">LOW</span></div>
+                <div class="result-item"><span class="label">Confidence</span><span class="value">87%</span></div>
+                <div class="result-item"><span class="label">Recommendations</span><span class="value">4</span></div>
+            `;
+
+            document.getElementById('metrics-results').innerHTML = `
+                <div class="result-item"><span class="label">Expected Participants</span><span class="value">30,600</span></div>
+                <div class="result-item"><span class="label">Revenue Lift</span><span class="value" style="color:var(--success)">+24%</span></div>
+                <div class="result-item"><span class="label">Completion Rate</span><span class="value">42%</span></div>
+                <div class="result-item"><span class="label">Token Budget</span><span class="value">119,000 REALM</span></div>
+                <div class="result-item"><span class="label">Pipeline Duration</span><span class="value" id="duration-val">~350ms</span></div>
+            `;
+
+            document.getElementById('checklist-results').innerHTML = `
+                <li>✅ Calendar conflicts reviewed and mitigated</li>
+                <li>✅ Event mechanics designed with 4-week progression</li>
+                <li>✅ Reward tiers balanced across player segments</li>
+                <li>✅ Economy impact assessed - risk level acceptable</li>
+                <li>✅ Sink mechanisms configured to offset inflation</li>
+                <li>⬜ QA testing on staging environment</li>
+                <li>⬜ Marketing assets prepared</li>
+                <li>⬜ Push notification schedule configured</li>
+            `;
+
+            addFeedItem('Pipeline complete — 4,820 tokens used', 'rose');
+
+            btn.disabled = false;
+            btn.textContent = '▶ Run Event Pipeline';
+        }
+
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+    </script>
+</body>
+</html>

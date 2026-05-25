@@ -1,0 +1,73 @@
+{
+  "game_info": {
+    "title": "CryptoRealms",
+    "genre": "RPG/Strategy",
+    "daily_active_users": 45000,
+    "monthly_active_users": 180000,
+    "avg_session_minutes": 22
+  },
+  "current_season": {
+    "name": "Frost Siege",
+    "start_date": "2026-06-01",
+    "end_date": "2026-06-28",
+    "theme": "winter_warfare",
+    "week_count": 4
+  },
+  "economy": {
+    "currency": "REALM",
+    "circulating_supply": 12500000,
+    "daily_mint_rate": 85000,
+    "daily_burn_rate": 62000,
+    "inflation_rate_pct": 1.84,
+    "avg_wallet_balance": 278,
+    "top_10_pct_holdings": 42
+  },
+  "player_segments": [
+    {"name": "whales", "pct": 3, "avg_spend_usd": 450, "retention_7d": 92},
+    {"name": "grinders", "pct": 28, "avg_spend_usd": 12, "retention_7d": 78},
+    {"name": "casuals", "pct": 55, "avg_spend_usd": 2, "retention_7d": 41},
+    {"name": "new_players", "pct": 14, "avg_spend_usd": 0, "retention_7d": 25}
+  ],
+  "past_events": [
+    {
+      "name": "Dragon's Hoard",
+      "type": "collection",
+      "duration_days": 14,
+      "participation_rate": 0.62,
+      "completion_rate": 0.34,
+      "reward_inflation_impact": 2.1,
+      "revenue_lift_pct": 18
+    },
+    {
+      "name": "Arena Clash",
+      "type": "pvp_tournament",
+      "duration_days": 7,
+      "participation_rate": 0.41,
+      "completion_rate": 0.22,
+      "reward_inflation_impact": 0.8,
+      "revenue_lift_pct": 31
+    },
+    {
+      "name": "Merchant's Festival",
+      "type": "economy_event",
+      "duration_days": 10,
+      "participation_rate": 0.73,
+      "completion_rate": 0.58,
+      "reward_inflation_impact": 3.4,
+      "revenue_lift_pct": 12
+    }
+  ],
+  "available_rewards": [
+    {"id": "r1", "name": "Frost Blade", "type": "weapon", "rarity": "legendary", "token_cost": 500},
+    {"id": "r2", "name": "Ice Shield", "type": "armor", "rarity": "epic", "token_cost": 300},
+    {"id": "r3", "name": "Snow Mount", "type": "mount", "rarity": "legendary", "token_cost": 800},
+    {"id": "r4", "name": "Winter Crate", "type": "lootbox", "rarity": "rare", "token_cost": 50},
+    {"id": "r5", "name": "Siege Banner", "type": "cosmetic", "rarity": "uncommon", "token_cost": 25},
+    {"id": "r6", "name": "Frost Essence", "type": "consumable", "rarity": "common", "token_cost": 10}
+  ],
+  "calendar": {
+    "holidays": ["2026-06-14"],
+    "competitor_events": ["2026-06-07", "2026-06-21"],
+    "maintenance_windows": ["2026-06-10"]
+  }
+}
